@@ -1,0 +1,205 @@
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import {
+  BarChart3,
+  Home,
+  LogOut,
+  TrendingUp,
+  Briefcase,
+  Zap,
+  PieChart,
+  Target,
+  History,
+} from "lucide-react";
+import { usePortfolios } from "@/hooks/usePortfolios";
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  useSidebar,
+} from "@/components/ui/sidebar";
+
+import { portfolios } from "@/data/PortfolioList";
+
+const getPortfolioIcon = (name: string) => {
+  if (name.toLowerCase().includes("1")) return TrendingUp;
+  if (name.toLowerCase().includes("2")) return Briefcase;
+  if (name.toLowerCase().includes("3")) return Zap;
+  if (name.toLowerCase().includes("4")) return PieChart;
+  if (name.toLowerCase().includes("5")) return Zap;
+  if (name.toLowerCase().includes("6")) return Target;
+  if (name.toLowerCase().includes("7")) return Briefcase;
+  if (name.toLowerCase().includes("8")) return PieChart;
+  return TrendingUp;
+};
+
+export function AppSidebar() {
+  const { state } = useSidebar();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const currentPath = location.pathname;
+  const collapsed = state === "collapsed";
+  const { data, isLoading } = usePortfolios();
+
+  const isActive = (path: string) => currentPath === path;
+
+  const handleLogout = () => {
+    localStorage.removeItem("isAuth");
+    navigate("/");
+  };
+
+  return (
+    <Sidebar className={collapsed ? "w-14" : "w-64"} collapsible="icon">
+      <SidebarHeader className="p-4">
+        {!collapsed && (
+          <div className="flex items-center space-x-2">
+            <div className="p-1.5 bg-primary/10 rounded-lg">
+              <BarChart3 className="h-5 w-5 text-primary" />
+            </div>
+            <h2 className="text-lg font-semibold text-sidebar-foreground">
+              Portfolio
+            </h2>
+          </div>
+        )}
+      </SidebarHeader>
+
+      <SidebarContent>
+        {/* Total Portfolio Button */}
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  className={
+                    isActive("/home")
+                      ? "bg-sidebar-accent text-sidebar-primary font-medium"
+                      : "hover:bg-sidebar-accent/50"
+                  }
+                >
+                  <NavLink to="/home" className="flex items-center space-x-2">
+                    <Home className="h-4 w-4" />
+                    {!collapsed && <span>Total Management</span>}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Reports Button */}
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  className={
+                    isActive("/reports")
+                      ? "bg-sidebar-accent text-sidebar-primary font-medium"
+                      : "hover:bg-sidebar-accent/50"
+                  }
+                >
+                  <NavLink to="/reports" className="flex items-center space-x-2">
+                    <BarChart3 className="h-4 w-4" />
+                    {!collapsed && <span>Reports</span>}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* History Button */}
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  className={
+                    isActive("/history")
+                      ? "bg-sidebar-accent text-sidebar-primary font-medium"
+                      : "hover:bg-sidebar-accent/50"
+                  }
+                >
+                  <NavLink to="/history" className="flex items-center space-x-2">
+                    <History className="h-4 w-4" />
+                    {!collapsed && <span>History</span>}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Individual Portfolios */}
+        <SidebarGroup>
+          <SidebarGroupLabel>Portfolios</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {isLoading ? (
+                <SidebarMenuItem>
+                  <SidebarMenuButton className="hover:bg-sidebar-accent/50">
+                    <div className="flex items-center space-x-2">
+                      <div className="h-4 w-4 animate-pulse bg-gray-300 rounded"></div>
+                      {!collapsed && (
+                        <span className="animate-pulse bg-gray-300 h-4 w-20 rounded"></span>
+                      )}
+                    </div>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ) : (
+                portfolios?.map((portfolio) => {
+                  const IconComponent = getPortfolioIcon(portfolio.name);
+                  return (
+                    <SidebarMenuItem key={portfolio.id}>
+                      <SidebarMenuButton
+                        asChild
+                        className={
+                          isActive(`/portfolio/${portfolio.id}`)
+                            ? "bg-sidebar-accent text-sidebar-primary font-medium"
+                            : "hover:bg-sidebar-accent/50"
+                        }
+                      >
+                        <NavLink
+                          to={`/portfolio/${portfolio.id}`}
+                          className="flex items-center space-x-2"
+                        >
+                          <IconComponent className="h-4 w-4" />
+                          {!collapsed && <span>{portfolio.name}</span>}
+                          <span className="text-xs text-gray-500"></span>
+                        </NavLink>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })
+              )}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Logout Button */}
+        <div className="mt-auto p-4">
+          <button
+            onClick={handleLogout}
+            className={`${
+              collapsed
+                ? "bg-transparent text-green-500 hover:bg-green-600/20"
+                : "bg-green-600 text-white hover:bg-green-700"
+            } w-full flex items-center justify-center space-x-2 rounded-md py-2 text-sm font-semibold transition`}
+          >
+            <LogOut className="h-4 w-4" />
+            {!collapsed && <span>Logout</span>}
+          </button>
+        </div>
+      </SidebarContent>
+    </Sidebar>
+  );
+}
